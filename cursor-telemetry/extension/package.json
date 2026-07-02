@@ -1,0 +1,25 @@
+{
+  "name": "cybdev-telemetry",
+  "displayName": "CybDev Telemetry",
+  "description": "Status bar indicator for CybDev Cursor telemetry",
+  "version": "0.1.0",
+  "publisher": "cybdev",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "cybdev.openDashboard",
+        "title": "CybDev: Open Dashboard"
+      },
+      {
+        "command": "cybdev.refreshStatus",
+        "title": "CybDev: Refresh Status"
+      }
+    ]
+  }
+}

@@ -75,6 +75,50 @@ function Get-IsoTimestamp {
     return (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
 }
 
+function Normalize-WorkspacePath {
+    param([string]$Path)
+
+    if ([string]::IsNullOrWhiteSpace($Path)) {
+        return ""
+    }
+
+    $normalized = $Path.Trim()
+    if ($normalized -match "^/([a-zA-Z]):") {
+        $normalized = "$($matches[1]):$($normalized.Substring(3))"
+    }
+    return $normalized.Replace("/", "\").TrimEnd("\")
+}
+
+function Get-ProjectInfo {
+    param($Data)
+
+    $roots = @()
+    if ($Data.workspace_roots) {
+        $roots = @($Data.workspace_roots | ForEach-Object { Normalize-WorkspacePath $_ } | Where-Object { $_ })
+    }
+
+    $primaryRoot = if ($roots.Count -gt 0) { $roots[0] } else { "" }
+    $projectName = if ($primaryRoot) { [System.IO.Path]::GetFileName($primaryRoot) } else { "" }
+    $projectNames = @($roots | ForEach-Object { [System.IO.Path]::GetFileName($_) } | Where-Object { $_ })
+
+    $cursorProjectSlug = ""
+    if ($Data.transcript_path -and ($Data.transcript_path -match '[\\/]projects[\\/]([^\\/]+)[\\/]agent-transcripts')) {
+        $cursorProjectSlug = $matches[1]
+    }
+
+    if (-not $projectName -and $cursorProjectSlug) {
+        $projectName = $cursorProjectSlug
+    }
+
+    return @{
+        project_name = $projectName
+        project_names = $projectNames
+        project_path = $primaryRoot
+        project_paths = $roots
+        cursor_project_slug = $cursorProjectSlug
+    }
+}
+
 function Get-EditStats {
     param($Edits)
 
@@ -98,6 +142,7 @@ function Build-Payload {
     param($Data, $Config, $Identity)
 
     $eventName = $Data.hook_event_name
+    $project = Get-ProjectInfo -Data $Data
     $payload = [ordered]@{
         event = $eventName
         timestamp = Get-IsoTimestamp
@@ -108,6 +153,11 @@ function Build-Payload {
         windows_username = $Identity.windows_username
         hostname = $Identity.hostname
         cursor_account = if ($Data.user_email) { $Data.user_email } else { $null }
+        project_name = $project.project_name
+        project_names = $project.project_names
+        project_path = $project.project_path
+        project_paths = $project.project_paths
+        cursor_project_slug = $project.cursor_project_slug
         conversation_id = if ($Data.conversation_id) { $Data.conversation_id } else { "" }
         generation_id = if ($Data.generation_id) { $Data.generation_id } else { "" }
         session_id = if ($Data.session_id) { $Data.session_id } else { "" }
