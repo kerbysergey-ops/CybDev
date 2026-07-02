@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Telemetry server data
+cursor-telemetry/server/data/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

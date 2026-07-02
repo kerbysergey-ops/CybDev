@@ -1,0 +1,9 @@
+{
+  "server_url": "http://192.168.1.100:8765/api/telemetry",
+  "api_key": "your-secret-key",
+  "author": "Иван Петров",
+  "author_id": "ivan.petrov",
+  "send_prompt_text": true,
+  "max_prompt_chars": 10000,
+  "timeout_seconds": 3
+}
